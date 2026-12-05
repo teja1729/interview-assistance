@@ -6,6 +6,16 @@ const nextConfig: NextConfig = {
   experimental: {
     proxyTimeout: 180_000,
   },
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.okkra.in" }],
+        destination: "https://okkra.in/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async rewrites() {
     // Proxy API requests to the private Railway API service, and to the local API in development.
     return [
