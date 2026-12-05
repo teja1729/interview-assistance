@@ -37,6 +37,16 @@ docker compose up --build
 
 To use real Google accounts or AI, follow [configuration](docs/CONFIGURATION.md).
 
+## Deploy to Google Cloud (`https://okkra.in`)
+
+Whenever you update the repo and want to deploy to `https://okkra.in` (builds `backend`, runs `okkra-migrate`, deploys `okkra-api` in `asia-south1`, builds `frontend`, and deploys `okkra-web` in `asia-southeast1`), run:
+
+```bash
+gcloud builds submit --config=cloudbuild.yaml .
+```
+
+See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the full Cloud Run + Cloud SQL setup details.
+
 ## What is implemented
 
 - Public landing and plans pages; Google OIDC sign-up/sign-in; revocable HTTP-only sessions and CSRF protection.
