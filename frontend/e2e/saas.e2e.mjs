@@ -262,7 +262,9 @@ try {
     .first()
     .waitFor();
   await shot("06-report");
-  await page.getByRole("link", { name: "Open your practice plan" }).click();
+  await page
+    .getByRole("link", { name: "Open your focused practice plan" })
+    .click();
   await page
     .getByRole("heading", { name: "Your practice plan", exact: true })
     .waitFor();

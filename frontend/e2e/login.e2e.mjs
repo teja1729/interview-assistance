@@ -17,7 +17,7 @@ try {
   const actual = await response.json();
   await page.goto(`${base}/login`);
   if (actual.google_enabled) {
-    await page.getByRole("link", { name: "Continue with Google" }).waitFor();
+    await page.getByRole("button", { name: "Continue with Google" }).waitFor();
     const redirect = await page.request.get(`${base}/api/auth/google`, {
       maxRedirects: 0,
     });
@@ -35,7 +35,7 @@ try {
     );
     if (actual.linkedin_enabled) {
       await page
-        .getByRole("link", { name: "Continue with LinkedIn" })
+        .getByRole("button", { name: "Continue with LinkedIn" })
         .waitFor();
       const linkedin = await page.request.get(`${base}/api/auth/linkedin`, {
         maxRedirects: 0,
@@ -52,7 +52,7 @@ try {
       );
     }
   } else if (!actual.linkedin_enabled) {
-    await page.getByText(/Google sign-in is awaiting configuration/).waitFor();
+    await page.getByText(/Sign-in is temporarily unavailable/).waitFor();
   }
   fs.mkdirSync("e2e/shots", { recursive: true });
   await page.screenshot({ path: "e2e/shots/login-actual.png", fullPage: true });
@@ -68,12 +68,12 @@ try {
   await page.reload();
   await page
     .getByRole("alert")
-    .filter({ hasText: "Sign-in is temporarily unavailable" })
+    .filter({ hasText: "Sign-in options could not be loaded" })
     .waitFor();
   assert.equal(await page.getByText(/awaiting configuration/).count(), 0);
   status = 200;
-  await page.getByRole("button", { name: "Retry sign-in options" }).click();
-  await page.getByRole("link", { name: "Continue with Google" }).waitFor();
+  await page.getByRole("button", { name: "Try again" }).click();
+  await page.getByRole("button", { name: "Continue with Google" }).waitFor();
   console.log(
     "✓ Failed auth discovery shows a recoverable service error, and retry restores Google sign-in",
   );
@@ -83,17 +83,17 @@ try {
     .getByRole("alert")
     .filter({ hasText: "Google sign-in could not be completed" })
     .waitFor();
-  await page.getByRole("link", { name: "Continue with Google" }).waitFor();
+  await page.getByRole("button", { name: "Continue with Google" }).waitFor();
   console.log(
     "✓ Google callback failure is visible and allows another sign-in attempt",
   );
 
   options = { google_enabled: false, demo_enabled: true };
   await page.goto(`${base}/login`);
-  await page.getByText(/Google sign-in is awaiting configuration/).waitFor();
+  await page.getByText(/Sign-in is temporarily unavailable/).waitFor();
   await page.getByRole("button", { name: "Open local test account" }).waitFor();
   assert.equal(
-    await page.getByRole("link", { name: "Continue with Google" }).count(),
+    await page.getByRole("button", { name: "Continue with Google" }).count(),
     0,
   );
   assert.deepEqual(errors, []);

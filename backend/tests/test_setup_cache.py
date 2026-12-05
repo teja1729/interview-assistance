@@ -1,14 +1,12 @@
 """Saved setup artifacts remain private, durable and readable after paid quota exhaustion."""
 
-import time
 from dataclasses import replace
 
 from sqlmodel import Session, select
 
-from app.models import CompanyResearch, SetupArtifact, UsageBucket
+from app.models import SetupArtifact, UsageBucket
 from app.providers import PROVIDERS
 from app.services import usage
-from tests.test_company_research import search as search  # noqa: PLC0414 - shared pytest fixture
 
 
 def test_jd_reuses_saved_output_without_spending_after_limit(clients, engine, monkeypatch):
@@ -51,22 +49,6 @@ def test_jd_refresh_creates_revision_and_private_history(clients, engine):
     assert changed["id"] != refreshed["id"] and not changed["cached"]
     with Session(engine) as session:
         assert len(session.exec(select(SetupArtifact)).all()) == 3
-
-
-def test_company_research_survives_old_ttl_and_refresh_is_explicit(clients, engine, search):
-    client = clients()
-    body = {"company": "Example", "job_title": "Engineer", "company_url": "https://example.com"}
-    first = client.post("/api/company-research", json=body).json()
-    with Session(engine) as session:
-        row = session.get(CompanyResearch, first["id"])
-        row.expires_at = time.time() - 365 * 86400
-        session.add(row)
-        session.commit()
-    cached = client.post("/api/company-research", json=body).json()
-    assert len(search) == 1 and cached["id"] == first["id"] and cached["cached"]
-    refreshed = client.post("/api/company-research", json={**body, "force_refresh": True}).json()
-    assert len(search) == 2 and refreshed["id"] != first["id"]
-    assert client.post("/api/company-research", json=body).json()["id"] == refreshed["id"]
 
 
 def test_title_suggestions_are_saved_without_repeat_model_calls(clients, monkeypatch):

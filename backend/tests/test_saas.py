@@ -264,7 +264,7 @@ def test_quota_and_owner_permissions(clients):
     assert client.post("/api/interviews", json={"job_title": "Engineer"}).status_code == 429
     member = clients("member@example.test", role="member")
     assert member.put("/api/workspace/profiles", json={"profiles": {"planner": "demo"}}).status_code == 404
-    assert member.post("/api/billing/checkout", json={"plan": "pro"}).status_code == 403
+    assert member.post("/api/billing/create-order", json={"plan": "pro", "period": "monthly"}).status_code == 403
     assert client.put("/api/workspace/profiles", json={"profiles": {"planner": "attacker"}}).status_code == 404
 
 
@@ -282,8 +282,13 @@ def test_workspace_management_is_retired(clients):
         ("POST", f"/api/auth/workspace/{client.workspace_id}"),
     ):
         assert client.request(method, path, json={}).status_code == 404
-    assert {plan["id"] for plan in client.get("/api/billing").json()["plans"]} == {"free", "pro"}
-    assert client.post("/api/billing/checkout", json={"plan": "team"}).status_code == 400
+    assert {plan["id"] for plan in client.get("/api/billing").json()["plans"]} == {
+        "free",
+        "starter",
+        "pro",
+        "senior",
+    }
+    assert client.post("/api/billing/checkout", json={"plan": "team"}).status_code == 404
 
 
 def test_legacy_owner_cannot_read_another_candidates_interview_or_traces(clients, engine):

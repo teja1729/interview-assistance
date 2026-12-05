@@ -14,7 +14,7 @@ All private endpoints require `interview_session` (HTTP-only). POST/PUT/PATCH/DE
 | Practice | GET /practice; PATCH /practice/{id} |
 | Visibility | GET /agent-runs (execution metadata; no UI), /capabilities, /personas |
 | Helpers | POST /suggest/titles, /suggest/job-description, /company-research, /tts |
-| Billing | GET /billing; POST /billing/checkout, /billing/portal, /billing/webhook |
+| Billing | GET /billing; POST /billing/create-order, /billing/verify-payment, /billing/portal, /billing/webhook |
 
 `GET /auth/me` returns `{user, account: {id, plan}, csrf_token, demo}`. Workspace management,
 invitations, switching and provider-preference routes are retired and return 404. All candidate
