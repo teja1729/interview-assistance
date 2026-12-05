@@ -14,7 +14,8 @@ The backend reads `backend/.env`; actual environment variables override the file
 | AUTH_DEMO_ENABLED | false | Opt-in automated-test fixtures only; false in normal use and production |
 | AI_DEFAULT_PROFILE | sarvam | Fallback for roles omitted from TOML `[agents]`; requires its API key |
 | AI_MODELS_FILE | config/models.toml | Optional absolute TOML path |
-| INLINE_WORKER | false | Embedded worker for test/simple local runs |
+| INLINE_WORKER | false | Embedded polling worker for test/simple local runs |
+| SYNC_REPORTS | true | Run report generation sequentially during `POST /api/interviews/{id}/finish`; removes the need for a 24/7 worker process |
 | GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET | empty | Google web OAuth credentials |
 | LINKEDIN_CLIENT_ID / LINKEDIN_CLIENT_SECRET | empty | LinkedIn OIDC credentials; optional alongside Google |
 | OPENAI_API_KEY | empty | Reasoning-provider credentials for OpenAI profiles |

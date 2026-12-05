@@ -11,6 +11,7 @@ from sqlmodel import Session, SQLModel
 os.environ["AI_DEFAULT_PROFILE"] = "demo"
 os.environ["AUTH_DEMO_ENABLED"] = "true"
 os.environ["INLINE_WORKER"] = "false"
+os.environ["SYNC_REPORTS"] = "false"
 os.environ["APP_ENV"] = "development"
 os.environ["AUDIO_PROVIDER"] = "browser"
 os.environ["LOCAL_USAGE_OVERRIDES"] = "false"

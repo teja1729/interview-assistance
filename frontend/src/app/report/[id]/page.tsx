@@ -20,6 +20,7 @@ export default function ReportPage() {
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(0);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   useEffect(() => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -80,16 +81,20 @@ export default function ReportPage() {
         {iv.status === "report_failed" ? (
           <button
             className="btn-primary mt-6"
+            disabled={retrying}
             onClick={async () => {
+              setRetrying(true);
               try {
                 setIv(await api.finish(id));
                 setRefreshKey((v) => v + 1);
               } catch (e) {
                 setError((e as Error).message);
+              } finally {
+                setRetrying(false);
               }
             }}
           >
-            Retry report
+            {retrying ? "Generating report…" : "Retry report"}
           </button>
         ) : (
           iv.status !== "finishing" && (

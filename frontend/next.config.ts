@@ -3,6 +3,9 @@ const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: { position: "top-right" },
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  experimental: {
+    proxyTimeout: 180_000,
+  },
   async rewrites() {
     // Proxy API requests to the private Railway API service, and to the local API in development.
     return [

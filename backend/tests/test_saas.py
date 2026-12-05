@@ -209,6 +209,58 @@ def test_expired_worker_lease_recovers(clients, engine):
         assert len(session.exec(select(PracticeTask)).all()) == 2
 
 
+def test_sync_reports_generates_report_on_finish_without_worker(clients, engine, monkeypatch):
+    from dataclasses import replace
+
+    from app.services import interviews as interviews_service
+
+    monkeypatch.setattr(
+        interviews_service, "settings", replace(interviews_service.settings, sync_reports=True)
+    )
+    client = clients()
+    iv = create_join(client)
+    assert answer(client, iv).status_code == 200
+    result = client.post(f"/api/interviews/{iv['id']}/finish")
+    assert result.status_code == 200
+    body = result.json()
+    assert body["status"] == "finished"
+    assert body["report"] is not None
+    assert body["score"] is not None
+    assert len(client.get("/api/practice").json()) == 2
+    # Idempotent repeat call returns the same finished report.
+    assert client.post(f"/api/interviews/{iv['id']}/finish").json()["report"] == body["report"]
+
+
+def test_sync_reports_marks_failed_on_transient_error_and_recovers_on_retry(clients, engine, monkeypatch):
+    from dataclasses import replace
+
+    from app.providers.base import ProviderError
+    from app.services import interviews as interviews_service
+
+    monkeypatch.setattr(
+        interviews_service, "settings", replace(interviews_service.settings, sync_reports=True)
+    )
+    client = clients()
+    iv = create_join(client)
+    assert answer(client, iv).status_code == 200
+    original = PROVIDERS["demo"].generate
+
+    def transient_fail(*args):
+        if args[-1] is schemas.TopicAssessment:
+            raise ProviderError("Temporary outage", category="transient")
+        return original(*args)
+
+    monkeypatch.setattr(PROVIDERS["demo"], "generate", transient_fail)
+    failed = client.post(f"/api/interviews/{iv['id']}/finish").json()
+    assert failed["status"] == "report_failed"
+    assert failed["report"] is None
+
+    monkeypatch.setattr(PROVIDERS["demo"], "generate", original)
+    retried = client.post(f"/api/interviews/{iv['id']}/finish").json()
+    assert retried["status"] == "finished"
+    assert retried["report"] is not None
+
+
 def test_quota_and_owner_permissions(clients):
     client = clients()
     for _ in range(3):

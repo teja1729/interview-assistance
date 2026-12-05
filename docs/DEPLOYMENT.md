@@ -3,8 +3,10 @@
 ## Topology
 
 Caddy terminates HTTPS and routes /api to FastAPI and everything else to Next.js. PostgreSQL
-and the worker are private services. API and worker use the same database and model configuration.
-A one-shot migration service must complete before API and worker start.
+is private. A one-shot migration service must complete before API starts. By default
+(`SYNC_REPORTS=true`), report generation runs sequentially during `POST /api/interviews/{id}/finish`
+with durable checkpoints in PostgreSQL, so a separate 24/7 worker process is optional. Set
+`SYNC_REPORTS=false` and run `python -m app.worker` if you want asynchronous background workers.
 
 ## Local container smoke test
 

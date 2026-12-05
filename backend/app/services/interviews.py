@@ -349,10 +349,20 @@ def apply_turn(session, ctx, interview_id, version, request_id, answer=None, aud
 
 
 def finish(session, ctx, interview_id):
+    from .reports import process_one
+
     iv = get_interview(session, ctx, interview_id, mutate=True)
     if iv.status == "finished":
         return public(session, iv)
     if iv.status == "finishing":
+        if settings.sync_reports:
+            job = session.exec(select(AgentJob).where(AgentJob.interview_id == iv.id)).first()
+            if job and (job.status == "pending" or (job.status == "running" and job.lease_until < time.time())):
+                job_id = job.id
+                session.rollback()
+                process_one(engine=session.bind, job_id=job_id, fail_immediately=True)
+                session.expire_all()
+                iv = get_interview(session, ctx, interview_id)
         return public(session, iv)
     if iv.status == "abandoned":
         raise HTTPException(409, "This interview was abandoned")
@@ -379,9 +389,16 @@ def finish(session, ctx, interview_id):
         job.status, job.attempts, job.error, job.available_at = "pending", 0, None, time.time()
         session.add(job)
     else:
-        session.add(AgentJob(workspace_id=iv.workspace_id, user_id=iv.user_id, interview_id=iv.id))
+        job = AgentJob(workspace_id=iv.workspace_id, user_id=iv.user_id, interview_id=iv.id)
+        session.add(job)
     session.commit()
-    session.refresh(iv)
+    job_id = job.id
+    if settings.sync_reports:
+        process_one(engine=session.bind, job_id=job_id, fail_immediately=True)
+        session.expire_all()
+        iv = get_interview(session, ctx, interview_id)
+    else:
+        session.refresh(iv)
     return public(session, iv)
 
 

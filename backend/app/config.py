@@ -54,6 +54,7 @@ class Settings:
     razorpay_senior_monthly_amount_paise: int = int(os.getenv("RAZORPAY_SENIOR_MONTHLY_AMOUNT_PAISE", "499900"))
     razorpay_senior_yearly_amount_paise: int = int(os.getenv("RAZORPAY_SENIOR_YEARLY_AMOUNT_PAISE", "4999900"))
     inline_worker: bool = os.getenv("INLINE_WORKER", "false").lower() == "true"
+    sync_reports: bool = os.getenv("SYNC_REPORTS", "true").lower() == "true"
     local_usage_overrides: bool = os.getenv("LOCAL_USAGE_OVERRIDES", "false").lower() == "true"
     local_interview_limit: int = int(os.getenv("LOCAL_INTERVIEW_LIMIT", "100"))
     local_ai_call_limit: int = int(os.getenv("LOCAL_AI_CALL_LIMIT", "5000"))

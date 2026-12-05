@@ -105,7 +105,7 @@ def checkpoint(session, job, lease, artifacts):
     session.commit()
 
 
-def process_one(engine=None, job_id=None):
+def process_one(engine=None, job_id=None, *, fail_immediately=False):
     engine = engine or db.engine
     with Session(engine, expire_on_commit=False) as session:
         now = time.time()
@@ -368,7 +368,7 @@ def process_one(engine=None, job_id=None):
                 failure = ProviderError(
                     "Account AI usage limit reached. Check Billing before retrying.", category="budget"
                 )
-            terminal = job.attempts >= 3 or failure.category not in {"transient", "rate_limited"}
+            terminal = fail_immediately or job.attempts >= 3 or failure.category not in {"transient", "rate_limited"}
             log.warning("report job=%s category=%s", job.id, failure.category)
             changed = session.execute(
                 update(AgentJob)
