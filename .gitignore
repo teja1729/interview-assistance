@@ -1,6 +1,7 @@
 # env / secrets
 .env
 .env.*
+backend/env.txt
 !.env.example
 !.env.production.example
 

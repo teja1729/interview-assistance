@@ -109,3 +109,22 @@ Add the same production `DATABASE_URL`, `SESSION_SECRET`, and required provider 
 to the API and worker. Set `APP_ENV=production`, `AUTH_DEMO_ENABLED=false`, and
 `INLINE_WORKER=false` on both; set `FRONTEND_ORIGIN` to the web service's public HTTPS URL.
 Do not switch DNS from the current host until the Railway deployment and sign-in flow work.
+
+## Google Cloud Run + Cloud SQL deployment
+
+For managed hosting on Google Cloud without a 24/7 worker (`SYNC_REPORTS=true`), deploy:
+
+- **Database**: Cloud SQL for PostgreSQL (`asia-south1`), connected via Unix socket:
+  `postgresql+psycopg://<USER>:<PASSWORD>@/okkra?host=/cloudsql/<PROJECT_ID>:asia-south1:<INSTANCE>`
+- **Migrations**: Cloud Run Job `okkra-migrate` running `alembic upgrade head` against the backend image.
+- **API**: Cloud Run Service `okkra-api` (`--timeout=300`, `APP_ENV=production`, `AUTH_DEMO_ENABLED=false`,
+  `INLINE_WORKER=false`, `SYNC_REPORTS=true`, `FRONTEND_ORIGIN=https://okkra.in`, and secrets mounted from
+  Google Secret Manager).
+- **Web**: Cloud Run Service `okkra-web` (`--timeout=300`, built with `--build-arg BACKEND_URL=<OKKRA_API_URL>`),
+  mapped to custom domain `okkra.in`.
+
+After initial provisioning, subsequent releases run in one command via `cloudbuild.yaml`:
+
+```bash
+gcloud builds submit --config=cloudbuild.yaml .
+```

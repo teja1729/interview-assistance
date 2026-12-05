@@ -1,0 +1,98 @@
+# Build, migrate, and deploy okkra (API + Web) to Google Cloud Run (no 24/7 worker required).
+# Usage:
+#   gcloud builds submit --config=cloudbuild.yaml .
+#
+# Prerequisites (one-time per project):
+# - Artifact Registry Docker repo `$_REPO` in `$_REGION`
+# - Cloud SQL PostgreSQL instance + Secret Manager secrets attached to `$_MIGRATE_JOB` and `$_BACKEND_SERVICE`
+# - Initial `$_MIGRATE_JOB`, `$_BACKEND_SERVICE`, and `$_FRONTEND_SERVICE` created in Cloud Run
+substitutions:
+  _REGION: asia-south1
+  _REPO: okkra
+  _BACKEND_SERVICE: okkra-api
+  _FRONTEND_SERVICE: okkra-web
+  _MIGRATE_JOB: okkra-migrate
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  - id: build-backend
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/backend:${BUILD_ID}
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/backend:latest
+      - ./backend
+
+  - id: push-backend
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/backend
+
+  - id: migrate-db
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        gcloud run jobs update ${_MIGRATE_JOB} \
+          --region=${_REGION} \
+          --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/backend:${BUILD_ID}
+        gcloud run jobs execute ${_MIGRATE_JOB} \
+          --region=${_REGION} \
+          --wait
+
+  - id: deploy-api
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        gcloud run deploy ${_BACKEND_SERVICE} \
+          --region=${_REGION} \
+          --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/backend:${BUILD_ID} \
+          --timeout=300
+        gcloud run services describe ${_BACKEND_SERVICE} \
+          --region=${_REGION} \
+          --format='value(status.url)' > /workspace/backend_url.txt
+
+  - id: build-frontend
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -euo
+      - pipefail
+      - -c
+      - |
+        BACKEND_URL="$(cat /workspace/backend_url.txt)"
+        docker build \
+          --build-arg "BACKEND_URL=${BACKEND_URL}" \
+          -t "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/frontend:${BUILD_ID}" \
+          -t "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/frontend:latest" \
+          ./frontend
+
+  - id: push-frontend
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/frontend
+
+  - id: deploy-web
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    args:
+      - run
+      - deploy
+      - ${_FRONTEND_SERVICE}
+      - --region=${_REGION}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/frontend:${BUILD_ID}
+      - --timeout=300
