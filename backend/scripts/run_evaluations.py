@@ -221,9 +221,7 @@ def main():
     if set(args.case_id) - {case["id"] for case in dataset["cases"]}:
         parser.error("Unknown --case-id; choose an ID in the reference dataset")
     if not args.live:
-        print(
-            f"Validated {len(dataset['cases'])} synthetic regression cases offline; no model calls."
-        )
+        print(f"Validated {len(dataset['cases'])} synthetic regression cases offline; no model calls.")
         return
     if not args.accept_cost or not 1 <= args.limit <= 100 or not 1 <= args.repeat <= 10:
         parser.error("Live runs require --accept-cost, --limit 1..100 and --repeat 1..10")

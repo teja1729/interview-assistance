@@ -526,7 +526,8 @@ export default function SetupPage() {
               <legend className="label">Choose your interviewer</legend>
               <p className="mb-4 text-sm text-muted">
                 Pick one round to practice. The interviewer will focus the
-                questions and feedback on that round; this does not run a full interview loop.
+                questions and feedback on that round; this does not run a full
+                interview loop.
               </p>
               {personas.length === 0 && !error && (
                 <p className="text-sm text-muted">Loading interviewers…</p>

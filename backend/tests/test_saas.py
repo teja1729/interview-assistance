@@ -214,9 +214,7 @@ def test_sync_reports_generates_report_on_finish_without_worker(clients, engine,
 
     from app.services import interviews as interviews_service
 
-    monkeypatch.setattr(
-        interviews_service, "settings", replace(interviews_service.settings, sync_reports=True)
-    )
+    monkeypatch.setattr(interviews_service, "settings", replace(interviews_service.settings, sync_reports=True))
     client = clients()
     iv = create_join(client)
     assert answer(client, iv).status_code == 200
@@ -237,9 +235,7 @@ def test_sync_reports_marks_failed_on_transient_error_and_recovers_on_retry(clie
     from app.providers.base import ProviderError
     from app.services import interviews as interviews_service
 
-    monkeypatch.setattr(
-        interviews_service, "settings", replace(interviews_service.settings, sync_reports=True)
-    )
+    monkeypatch.setattr(interviews_service, "settings", replace(interviews_service.settings, sync_reports=True))
     client = clients()
     iv = create_join(client)
     assert answer(client, iv).status_code == 200
