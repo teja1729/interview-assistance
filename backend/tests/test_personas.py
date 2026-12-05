@@ -18,6 +18,8 @@ def test_personas_are_clear_rounds_with_public_metadata_only(clients):
     assert {p["id"] for p in personas} == {"recruiter", "hiring_manager", "technical", "leadership"}
     assert all(p["round"] and p["approach"] and len(p["focus"]) == 3 for p in personas)
     assert all("instructions" not in p for p in personas)
+    assert all(len(p["objectives"]) == 3 and len(p["evidence_signals"]) == 3 for p in personas)
+    assert len({tuple(p["objectives"]) for p in personas}) == 4
 
 
 @pytest.mark.parametrize("role", PERSONAS)

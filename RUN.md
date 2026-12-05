@@ -148,6 +148,35 @@ Restart the API after `.env` changes. To run an embedded worker for a small loca
 (cd backend && INLINE_WORKER=true uv run uvicorn app.main:app --reload --port 8000)
 ```
 
+### Run a persona interview in terminal text mode
+
+`run_text_interview.py` starts a regular timed role interview, lets you configure the company, role,
+experience, duration, job description, resume, persona, and extra guidance, then accepts typed answers
+and prints the report. It uses the authenticated local development demo account; the interview itself
+uses the server's configured model routing. Audio and the frontend are not used.
+
+Terminal A — isolated local API and inline report worker:
+
+```bash
+cd backend
+DATABASE_URL=sqlite:////tmp/suri-text-interview.db AUTH_DEMO_ENABLED=true AI_DEFAULT_PROFILE=demo INLINE_WORKER=true \
+  uv run alembic upgrade head
+DATABASE_URL=sqlite:////tmp/suri-text-interview.db AUTH_DEMO_ENABLED=true AI_DEFAULT_PROFILE=demo INLINE_WORKER=true \
+  uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Terminal B — start the interview:
+
+```bash
+python3 run_text_interview.py --base-url http://127.0.0.1:8000 --origin http://localhost:3000
+```
+
+The demo model returns synthetic fixture responses and does not use paid model APIs. To use a configured
+live provider, set `AI_DEFAULT_PROFILE=sarvam` instead of `demo` and configure its key in `backend/.env`;
+normal model usage charges may apply. Leave `AUTH_DEMO_ENABLED=true` only for local development. Enter
+`.` on a line by itself to finish the job description or extra guidance. Enter a blank line to submit an
+answer, `:finish` to request feedback, or `:quit` to abandon the session. Stop Terminal A with Ctrl-C.
+
 ## 5. Use different ports
 
 Keep the browser origin and proxy destination aligned with the chosen ports:

@@ -22,9 +22,19 @@ PERSONAS = {
         "id": "recruiter",
         "name": "Recruiter",
         "round": "First-round screening",
-        "description": "Build a clear career story and explain why this role is your next step.",
+        "description": "Practice an initial screen focused on your career story, role motivation, and relevant experience.",
         "approach": "Warm and focused",
         "focus": ["Career story", "Role motivation", "Clear communication"],
+        "objectives": [
+            "Connect the candidate's career story to the target role.",
+            "Understand why the candidate wants this role and what they are seeking next.",
+            "Check that the candidate can explain relevant experience with a concise example.",
+        ],
+        "evidence_signals": [
+            "A specific example linked to a stated role requirement.",
+            "A clear reason for the role move, without requiring a particular personal motive.",
+            "An understandable account of the candidate's own contribution.",
+        ],
         "icon": "people",
         "instructions": (
             "Run an initial recruiter screen. Explore the candidate's career story, relevant experience, "
@@ -39,9 +49,19 @@ PERSONAS = {
         "id": "hiring_manager",
         "name": "Hiring Manager",
         "round": "Experience and ownership",
-        "description": "Connect your past work to the responsibilities and outcomes of the role.",
+        "description": "Practice a manager's deep dive into your ownership, delivery decisions, collaboration, and results.",
         "approach": "Conversational and evidence-led",
         "focus": ["Personal ownership", "Delivery and impact", "Collaboration"],
+        "objectives": [
+            "Examine a relevant piece of work from the candidate's recent experience.",
+            "Separate the candidate's own decisions and contributions from the team's work.",
+            "Understand delivery choices, collaboration, and observed outcomes.",
+        ],
+        "evidence_signals": [
+            "A concrete decision or action the candidate personally owned.",
+            "A relevant constraint, priority, or trade-off and how it was handled.",
+            "An observed result or credible qualitative evidence, without requiring invented metrics.",
+        ],
         "icon": "briefcase",
         "instructions": (
             "Run a hiring-manager interview about work relevant to the supplied job description. Explore "
@@ -57,9 +77,19 @@ PERSONAS = {
         "id": "technical",
         "name": "Technical Interviewer",
         "round": "Skills and problem-solving",
-        "description": "Go deeper into how you solve problems, make decisions, and validate your work.",
+        "description": "Practice applied role problems: explain your reasoning, trade-offs, and how you would validate the result.",
         "approach": "Precise and probing",
         "focus": ["Core role skills", "Trade-offs", "Testing and failure cases"],
+        "objectives": [
+            "Assess applied knowledge in a skill required by the supplied role.",
+            "Explore how the candidate reasons through a concrete domain problem or decision.",
+            "Check how the candidate validates correctness, handles failure, or tests assumptions.",
+        ],
+        "evidence_signals": [
+            "Accurate domain reasoning at a depth appropriate to the role and experience.",
+            "A justified choice that recognizes constraints or alternatives.",
+            "A relevant check, test, validation method, or failure case.",
+        ],
         "icon": "code",
         "instructions": (
             "Run a subject-matter interview grounded in the target role's actual requirements. For engineering "
@@ -75,9 +105,19 @@ PERSONAS = {
         "id": "leadership",
         "name": "Leadership Interviewer",
         "round": "Judgment and influence",
-        "description": "Practice decisions involving people, ambiguity, competing priorities, and change.",
+        "description": "Practice behavioral questions about judgment, influencing others, handling conflict, and learning from outcomes.",
         "approach": "Reflective and challenging",
         "focus": ["Judgment", "Influence and conflict", "Learning and accountability"],
+        "objectives": [
+            "Explore a specific situation involving ambiguity, competing priorities, disagreement, or change.",
+            "Understand how the candidate made a decision and influenced people affected by it.",
+            "Explore consequences, accountability, and what the candidate learned or would change.",
+        ],
+        "evidence_signals": [
+            "A decision grounded in the situation and its constraints.",
+            "Consideration of other perspectives and a concrete way of building alignment.",
+            "Ownership of consequences and specific reflection, without requiring formal authority.",
+        ],
         "icon": "compass",
         "instructions": (
             "Run a behavioral and leadership interview. Ask for specific past situations involving ambiguity, "

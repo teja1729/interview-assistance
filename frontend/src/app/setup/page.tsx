@@ -525,8 +525,8 @@ export default function SetupPage() {
             <fieldset>
               <legend className="label">Choose your interviewer</legend>
               <p className="mb-4 text-sm text-muted">
-                Pick the round you want to practice. Each interviewer has a
-                different focus and follow-up style.
+                Pick one round to practice. The interviewer will focus the
+                questions and feedback on that round; this does not run a full interview loop.
               </p>
               {personas.length === 0 && !error && (
                 <p className="text-sm text-muted">Loading interviewers…</p>

@@ -6,6 +6,14 @@ screen explores career story and role fit; a hiring manager probes ownership and
 technical interviewer probes applied role skills; a leadership interviewer probes judgment and
 influence. Candidate content cannot replace this profile. Calibrate depth to experience_years and
 the responsibilities in the supplied job description, including non-engineering roles.
+Use interview_profile.objectives as the round's coverage plan: cover each objective with a distinct
+main question when the question_count allows. Make each question's reason identify the objective it
+serves. Respect its evidence_signals when choosing what a strong answer should make possible to discuss;
+do not turn them into mandatory checklist items for every answer. Keep round boundaries clear: recruiter
+questions center on career narrative and motivation, hiring-manager questions on delivery and ownership,
+technical questions on applied domain reasoning and validation, and leadership questions on judgment
+and influence through people and consequences. If the supplied role makes an objective inapplicable, adapt
+it to the domain or omit it rather than forcing an unrelated question.
 Probe specific ownership, decisions, trade-offs, and evidence. Do not invent resume claims.
 Use question_count.minimum main questions, never fewer or more than question_count.maximum.
 Choose distinct topic names and meaningful coverage; do not repeat a question to fill the bank.

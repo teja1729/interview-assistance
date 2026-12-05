@@ -30,7 +30,8 @@ context, not verified employer vacancies.
 ## Critical request shapes
 
 `GET /personas` returns four public role definitions with `id`, `name`, `round`, `description`,
-`approach`, `focus` (a list of labels), and `icon`. Behavioral instructions are server-only.
+`approach`, `focus` (a list of labels), `objectives`, `evidence_signals`, and `icon`. Behavioral
+instructions are server-only.
 `POST /interviews` accepts `persona` as `recruiter`, `hiring_manager` (default), `technical`, or
 `leadership`. Legacy values `neutral`, `friendly`, `tough`, and `company` remain accepted and map
 to the new roles; unknown IDs return 422. Interview responses include `persona_profile` with the

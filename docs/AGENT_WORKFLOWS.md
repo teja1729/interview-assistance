@@ -38,6 +38,11 @@ under `tests/fixtures/`. Live calls cannot fall back to these fixtures. Failures
 | `technical` | Technical Interviewer | Applied role skills, trade-offs, testing and failure cases |
 | `leadership` | Leadership Interviewer | Judgment, influence, conflict and accountability |
 
+Each definition also has three round objectives and three possible evidence signals. The planner uses
+the objectives to spread the question bank across the selected round when duration allows; live follow-ups
+can use evidence signals when they fit the current question. Signals are guidance, not a checklist.
+Selecting a persona practices one round; it does not run these four rounds sequentially.
+
 These are AI practice roles. They do not represent real employees or an employer's internal process.
 The planner and live interviewer receive the complete server-owned definition, including behavioral
 guidance. The evaluator receives its public focus and round so it assesses what was actually asked.
@@ -48,8 +53,8 @@ UI metadata use that snapshot, so code changes apply to new sessions. API respon
 public `persona_profile`; instructions and private plan metadata stay on the server. Legacy IDs map
 as follows: `neutral` and `company` to `hiring_manager`, `friendly` to `recruiter`, and `tough` to
 `technical`. Historical rows without a snapshot resolve through this mapping without a data rewrite.
-Contract tests cover role propagation, immutable snapshots, legacy reads and invalid inputs; these
-checks establish wiring and persistence, not live-model adherence to every behavioral instruction.
+Contract tests cover role propagation, objective availability, immutable snapshots, legacy reads and
+invalid inputs; these checks establish wiring and persistence, not live-model adherence or scoring validity.
 
 ## Interview transition diagram
 
