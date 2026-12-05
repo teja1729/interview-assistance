@@ -120,8 +120,9 @@ For managed hosting on Google Cloud without a 24/7 worker (`SYNC_REPORTS=true`),
 - **API**: Cloud Run Service `okkra-api` (`--timeout=300`, `APP_ENV=production`, `AUTH_DEMO_ENABLED=false`,
   `INLINE_WORKER=false`, `SYNC_REPORTS=true`, `FRONTEND_ORIGIN=https://okkra.in`, and secrets mounted from
   Google Secret Manager).
-- **Web**: Cloud Run Service `okkra-web` (`--timeout=300`, built with `--build-arg BACKEND_URL=<OKKRA_API_URL>`),
-  mapped to custom domain `okkra.in`.
+- **Web**: Cloud Run Service `okkra-web` in `asia-southeast1` (`--timeout=300`, built with
+  `--build-arg BACKEND_URL=<OKKRA_API_URL>`), mapped to custom domain `okkra.in` (Cloud Run domain mappings
+  are supported in `asia-southeast1`).
 
 After initial provisioning, subsequent releases run in one command via `cloudbuild.yaml`:
 

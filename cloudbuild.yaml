@@ -8,6 +8,7 @@
 # - Initial `$_MIGRATE_JOB`, `$_BACKEND_SERVICE`, and `$_FRONTEND_SERVICE` created in Cloud Run
 substitutions:
   _REGION: asia-south1
+  _FRONTEND_REGION: asia-southeast1
   _REPO: okkra
   _BACKEND_SERVICE: okkra-api
   _FRONTEND_SERVICE: okkra-web
@@ -93,6 +94,6 @@ steps:
       - run
       - deploy
       - ${_FRONTEND_SERVICE}
-      - --region=${_REGION}
+      - --region=${_FRONTEND_REGION}
       - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/frontend:${BUILD_ID}
       - --timeout=300

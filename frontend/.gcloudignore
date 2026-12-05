@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.next-*/
+out/
+.env*
+e2e/
+test-results/
+.DS_Store
